@@ -234,6 +234,38 @@ mvn -Dtest=BenchmarkRunner test
 
 Các test tích hợp có thể tạo dữ liệu như lớp, học kỳ, người dùng và activity. Nên dùng database phát triển riêng, không chạy trực tiếp trên database production. Karate HTML report được sinh trong `UniActivity_BE/target/karate-reports/` sau khi test hoàn thành.
 
+Suite `ApiTest` còn sinh báo cáo chi tiết bằng thư viện `cucumber-reporting` tại
+`UniActivity_BE/target/cucumber-html-reports/overview-features.html`. Báo cáo gồm
+biểu đồ Steps, Scenarios, Features, bảng thống kê theo nhóm, trang chi tiết từng
+feature và trang Failures. Các tài nguyên đi kèm nằm trong cùng thư mục để xem
+offline; giao diện có thể khác ảnh minh họa của các phiên bản cũ.
+
+```powershell
+# Chạy 10 feature chính, sinh cả Karate Report và Cucumber Report
+mvn "-Dtest=ApiTest" test
+
+# Chạy riêng nhóm sinh viên, vẫn sinh cả hai báo cáo
+mvn "-Dtest=ApiTest" "-Dfeature=student" test
+
+```
+
+Report vẫn được tạo khi có ca không đạt; Maven vẫn báo kiểm thử thất bại. Bộ chạy
+giữ một luồng và danh sách feature tường minh, tránh đưa helper hoặc ca đối chứng
+thất bại có chủ đích vào bộ 50 ca mặc định.
+
+Phần tạo báo cáo nằm ngay trong `ApiTest.java`, dùng Cucumber JSON mà Karate
+xuất khi chạy. Chỉ các feature của lần chạy hiện tại được đưa vào báo cáo.
+Bản HTML tổng hợp từ lần chạy ngày 23/10/2026 đã tạo trước đó vẫn nằm tại
+`output/chapter3-cucumber-report/cucumber-html-reports/overview-features.html`;
+bản này không thay đổi khi chạy bộ test mới.
+
+Dữ liệu mẫu dùng tên người, lớp và hoạt động gần thực tế. Chỉ email và các mã
+cần duy nhất có thêm mã ngắn `test.id` để chạy lại không bị trùng. Helper
+`create-user.feature` tự bổ sung mã này vào email; nơi gọi chỉ cần truyền email
+mẫu như `an.nguyen@example.test`. Miền `.test` dùng riêng cho dữ liệu kiểm thử.
+Báo cáo chi tiết có thể chứa tài khoản kiểm thử và token trong request/response;
+chỉ chụp phần cần minh chứng và che thông tin nhạy cảm trước khi chia sẻ.
+
 ### 8.2. Postman Collection và Newman
 
 Nếu giữ artifact benchmark local, Postman Collection nằm tại:

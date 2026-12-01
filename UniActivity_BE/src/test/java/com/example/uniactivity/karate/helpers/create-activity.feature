@@ -8,7 +8,7 @@ Feature: Helper tạo hoạt động
     Given url baseUrl
     * configure headers = { Authorization: '#(adminAuth)' }
     And path '/admin/activities/api'
-    And request { name: '#(__arg.name)', description: 'Karate API test', location: 'Campus', latitude: '#(latitude)', longitude: '#(longitude)', checkinRadius: '#(checkinRadius)', startTime: '#(__arg.start)', endTime: '#(__arg.end)', registrationDeadline: '#(__arg.deadline)', scope: '#(__arg.scope || "SCHOOL")', status: '#(__arg.status)', semesterId: '#(__arg.semesterId)' }
+    And request { name: '#(__arg.name)', description: 'Hoạt động ngoại khóa dành cho sinh viên', location: 'Hội trường A', latitude: '#(latitude)', longitude: '#(longitude)', checkinRadius: '#(checkinRadius)', startTime: '#(__arg.start)', endTime: '#(__arg.end)', registrationDeadline: '#(__arg.deadline)', scope: '#(__arg.scope || "SCHOOL")', status: '#(__arg.status)', semesterId: '#(__arg.semesterId)' }
     When method post
     Then status 200
     * match response.id == '#number'

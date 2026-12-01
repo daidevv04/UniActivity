@@ -13,7 +13,7 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
     * match response.registeredActivityIds == '#array'
 
   Scenario: TC-32 Đăng ký hoạt động hợp lệ
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s32-" + test.suffix + "@example.test")', fullName: 'Karate Student 32', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'khang.dang@example.test', fullName: 'Đặng Minh Khang', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * def reg = call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.openActivityId)' }
     * match reg.message == 'Đăng ký thành công!'
@@ -21,7 +21,7 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
     * match current.status == 'REGISTERED'
 
   Scenario: TC-33 Chặn đăng ký trùng
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s33-" + test.suffix + "@example.test")', fullName: 'Karate Student 33', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'tam.bui@example.test', fullName: 'Bùi Thanh Tâm', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.openActivityId)' }
     Given path '/student/api/activities', fixture.openActivityId, 'register'
@@ -32,12 +32,12 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
 
   Scenario: TC-34 Chặn đăng ký khi slot đầy
     * def now = java.time.LocalDateTime.now()
-    * def activity = call read('helpers/create-activity.feature') { adminToken: '#(fixture.adminToken)', name: '#("Karate TC34 " + test.suffix)', start: '#(now.plusDays(5).withNano(0).toString())', end: '#(now.plusDays(5).plusHours(2).withNano(0).toString())', deadline: '#(now.plusDays(4).withNano(0).toString())', status: 'OPEN', semesterId: '#(fixture.semesterId)' }
+    * def activity = call read('helpers/create-activity.feature') { adminToken: '#(fixture.adminToken)', name: 'Lớp sơ cứu cơ bản', start: '#(now.plusDays(5).withNano(0).toString())', end: '#(now.plusDays(5).plusHours(2).withNano(0).toString())', deadline: '#(now.plusDays(4).withNano(0).toString())', status: 'OPEN', semesterId: '#(fixture.semesterId)' }
     * call read('helpers/create-slot.feature') { adminToken: '#(fixture.adminToken)', activityId: '#(activity.id)', classId: '#(fixture.classAId)', maxQuantity: 1 }
-    * def holder = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s34-holder-" + test.suffix + "@example.test")', fullName: 'Karate Holder 34', classId: '#(fixture.classAId)' }
+    * def holder = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'huy.phan@example.test', fullName: 'Phan Đức Huy', classId: '#(fixture.classAId)' }
     * def holderLogin = call read('helpers/login.feature') { username: '#(holder.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(holderLogin.accessToken)', activityId: '#(activity.id)' }
-    * def late = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s34-late-" + test.suffix + "@example.test")', fullName: 'Karate Late 34', classId: '#(fixture.classAId)' }
+    * def late = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'quan.ngo@example.test', fullName: 'Ngô Minh Quân', classId: '#(fixture.classAId)' }
     * def lateLogin = call read('helpers/login.feature') { username: '#(late.username)', password: '#(test.password)' }
     Given path '/student/api/activities', activity.id, 'register'
     * configure headers = { Authorization: '#("Bearer " + lateLogin.accessToken)' }
@@ -46,7 +46,7 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
     * match response.message == 'Slot đã đầy, không thể đăng ký'
 
   Scenario: TC-35 Hủy đăng ký và chặn hủy lần hai
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s35-" + test.suffix + "@example.test")', fullName: 'Karate Student 35', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'ha.duong@example.test', fullName: 'Dương Thu Hà', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.openActivityId)' }
     Given path '/student/api/activities', fixture.openActivityId, 'register'
@@ -62,7 +62,7 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
     * match response.message == 'Không thể hủy đăng ký ở trạng thái hiện tại'
 
   Scenario: TC-36 Chặn check-in thiếu mã
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s36-" + test.suffix + "@example.test")', fullName: 'Karate Student 36', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'quynhanh.do@example.test', fullName: 'Đỗ Quỳnh Anh', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     Given path '/student/api/checkin', fixture.liveActivityId
@@ -72,7 +72,7 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
     * match response.message == 'Thiếu mã QR hoặc mã check-in'
 
   Scenario: TC-37 Chặn check-in với mã sai
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s37-" + test.suffix + "@example.test")', fullName: 'Karate Student 37', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'hung.truong@example.test', fullName: 'Trương Gia Hưng', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     Given path '/student/api/checkin', fixture.liveActivityId
@@ -83,7 +83,7 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
     * match response.message == 'Mã QR hoặc mã check-in không hợp lệ hoặc đã hết hạn'
 
   Scenario: TC-38 Check-in bằng QR động và chặn check-in lặp
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s38-" + test.suffix + "@example.test")', fullName: 'Karate Student 38', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'phuc.ly@example.test', fullName: 'Lý Hoàng Phúc', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     * def qr = call read('helpers/dynamic-qr.feature') { managerToken: '#(fixture.managerAToken)', activityId: '#(fixture.liveActivityId)' }
@@ -110,7 +110,7 @@ Feature: Đăng ký hoạt động và check-in (TC-31 đến TC-39)
     * match response.message == 'Đăng ký không ở trạng thái có thể check-in'
 
   Scenario: TC-39 Chặn check-in ngoài phạm vi GPS
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-s39-" + test.suffix + "@example.test")', fullName: 'Karate Student 39', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'minh.ho@example.test', fullName: 'Hồ Nhật Minh', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     * def qr = call read('helpers/dynamic-qr.feature') { managerToken: '#(fixture.managerAToken)', activityId: '#(fixture.liveActivityId)' }

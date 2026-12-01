@@ -5,9 +5,9 @@ Feature: Người dùng và phân quyền (TC-19 đến TC-24)
     * configure headers = { Authorization: '#("Bearer " + fixture.adminToken)' }
 
   Scenario: TC-19 Tạo sinh viên tự sinh mã
-    * def email = 'karate-u19-' + test.suffix + '@example.test'
+    * def email = 'ngocanh.nguyen+' + test.id + '@example.test'
     Given path '/admin/users/api'
-    And request { email: '#(email)', fullName: 'Karate User 19', password: '#(test.password)', role: 'STUDENT', classId: '#(fixture.classAId)' }
+    And request { email: '#(email)', fullName: 'Nguyễn Ngọc Anh', password: '#(test.password)', role: 'STUDENT', classId: '#(fixture.classAId)' }
     When method post
     Then status 200
     * match response.id == '#number'
@@ -27,19 +27,19 @@ Feature: Người dùng và phân quyền (TC-19 đến TC-24)
     * match response.size == 20
 
   Scenario: TC-21 Cập nhật người dùng
-    * def created = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-u21-" + test.suffix + "@example.test")', fullName: 'Karate User 21', classId: '#(fixture.classAId)' }
+    * def created = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'anhthu.tran@example.test', fullName: 'Trần Thị Thư', classId: '#(fixture.classAId)' }
     Given path '/admin/users/api', created.id
-    And request { email: '#("karate-u21-updated-" + test.suffix + "@example.test")', fullName: 'Karate User 21 Updated', phone: '0987654321', role: 'STUDENT', classId: '#(fixture.classAId)' }
+    And request { email: '#("thu.tran+" + test.id + "@example.test")', fullName: 'Trần Anh Thư', phone: '0987654321', role: 'STUDENT', classId: '#(fixture.classAId)' }
     When method put
     Then status 200
     Given path '/admin/users/api', created.id
     When method get
     Then status 200
-    * match response.fullName == 'Karate User 21 Updated'
+    * match response.fullName == 'Trần Anh Thư'
     * match response.phone == '0987654321'
 
   Scenario: TC-22 Khóa tài khoản
-    * def created = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-u22-" + test.suffix + "@example.test")', fullName: 'Karate User 22', classId: '#(fixture.classAId)' }
+    * def created = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'bao.le@example.test', fullName: 'Lê Quốc Bảo', classId: '#(fixture.classAId)' }
     Given path '/admin/users/api', created.id, 'toggle-status'
     When method post
     Then status 200
@@ -55,14 +55,14 @@ Feature: Người dùng và phân quyền (TC-19 đến TC-24)
     * match response.error == '#string'
 
   Scenario: TC-23 Admin reset mật khẩu và vô hiệu phiên cũ
-    * def created = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-u23-" + test.suffix + "@example.test")', fullName: 'Karate User 23', classId: '#(fixture.classAId)' }
+    * def created = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'nam.vo@example.test', fullName: 'Võ Hoàng Nam', classId: '#(fixture.classAId)' }
     * def oldLogin = call read('helpers/login.feature') { username: '#(created.username)', password: '#(test.password)' }
     Given path '/admin/users/api', created.id, 'reset-password'
     * configure headers = { Authorization: '#("Bearer " + fixture.adminToken)' }
-    And request { newPassword: 'Karate456@' }
+    And request { newPassword: 'Sinhvien789@' }
     When method post
     Then status 200
-    * def newLogin = call read('helpers/login.feature') { username: '#(created.username)', password: 'Karate456@' }
+    * def newLogin = call read('helpers/login.feature') { username: '#(created.username)', password: 'Sinhvien789@' }
     * assert newLogin.accessToken != null
     Given path '/api/auth/me'
     * configure headers = { Authorization: '#("Bearer " + oldLogin.accessToken)' }

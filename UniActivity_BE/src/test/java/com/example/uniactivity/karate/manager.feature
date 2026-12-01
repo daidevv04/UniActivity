@@ -4,7 +4,7 @@ Feature: Thành viên lớp (TC-47 đến TC-48)
     * url baseUrl
 
   Scenario: TC-47 Sinh viên xin vào lớp và quản lý duyệt
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-j47-" + test.suffix + "@example.test")', fullName: 'Karate Join 47', classId: null }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'ngoc.le@example.test', fullName: 'Lê Bảo Ngọc', classId: null }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     Given path '/student/api/join-class'
     * configure headers = { Authorization: '#("Bearer " + login.accessToken)' }
@@ -30,7 +30,7 @@ Feature: Thành viên lớp (TC-47 đến TC-48)
     * match response.studentClass.id == fixture.classAId
 
   Scenario: TC-48 Xóa thành viên khỏi lớp
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-j48-" + test.suffix + "@example.test")', fullName: 'Karate Member 48', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'son.phan@example.test', fullName: 'Phan Thanh Sơn', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     Given path '/manager/api/members', student.id
     * configure headers = { Authorization: '#("Bearer " + fixture.managerAToken)' }

@@ -4,7 +4,7 @@ Feature: Minh chứng và điểm rèn luyện (TC-40 đến TC-46)
     * url baseUrl
 
   Scenario: TC-40 Nộp 1 ảnh minh chứng hợp lệ
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-e40-" + test.suffix + "@example.test")', fullName: 'Karate Evidence 40', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'linh.nguyen@example.test', fullName: 'Nguyễn Khánh Linh', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     * def current = call read('helpers/my-registration.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
@@ -24,7 +24,7 @@ Feature: Minh chứng và điểm rèn luyện (TC-40 đến TC-46)
     * match after.registration.scoreOption.id == fixture.scoreOptionId
 
   Scenario: TC-41 Chặn nộp quá 3 ảnh
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-e41-" + test.suffix + "@example.test")', fullName: 'Karate Evidence 41', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'mai.tran@example.test', fullName: 'Trần Ngọc Mai', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     * def current = call read('helpers/my-registration.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
@@ -44,7 +44,7 @@ Feature: Minh chứng và điểm rèn luyện (TC-40 đến TC-46)
     * match after.registration.evidenceUrl == null
 
   Scenario: TC-42 Duyệt minh chứng, cộng điểm đúng một lần
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-e42-" + test.suffix + "@example.test")', fullName: 'Karate Evidence 42', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'dung.le@example.test', fullName: 'Lê Anh Dũng', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     * def current = call read('helpers/my-registration.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
@@ -81,7 +81,7 @@ Feature: Minh chứng và điểm rèn luyện (TC-40 đến TC-46)
     * match response.message == 'Minh chứng này đã được xử lý'
 
   Scenario: TC-43 Chặn ảnh vượt 5MB bằng lỗi 4xx
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-e43-" + test.suffix + "@example.test")', fullName: 'Karate Evidence 43', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'kiet.pham@example.test', fullName: 'Phạm Tuấn Kiệt', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     * call read('helpers/register.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
     * def current = call read('helpers/my-registration.feature') { token: '#(login.accessToken)', activityId: '#(fixture.liveActivityId)' }
@@ -96,11 +96,11 @@ Feature: Minh chứng và điểm rèn luyện (TC-40 đến TC-46)
     * assert responseStatus >= 400 && responseStatus < 500
 
   Scenario: TC-44 Gửi yêu cầu điểm hợp lệ
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-p44-" + test.suffix + "@example.test")', fullName: 'Karate Point 44', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'nguyen.vu@example.test', fullName: 'Vũ Thảo Nguyên', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     Given path '/student/api/point-requests'
     * configure headers = { Authorization: '#("Bearer " + login.accessToken)' }
-    And request { criteriaCode: '1.3', claimedScore: 5, description: 'Karate point request 44', evidenceImages: ['/uploads/evidence/karate.png'] }
+    And request { criteriaCode: '1.3', claimedScore: 5, description: 'Tham gia chương trình hiến máu tình nguyện', evidenceImages: ['/uploads/evidence/minh-chung.png'] }
     When method post
     Then status 200
     * match response.id == '#number'
@@ -114,7 +114,7 @@ Feature: Minh chứng và điểm rèn luyện (TC-40 đến TC-46)
     * match row.status == 'PENDING'
 
   Scenario: TC-45 Chặn yêu cầu điểm thiếu minh chứng
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-p45-" + test.suffix + "@example.test")', fullName: 'Karate Point 45', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'chau.dinh@example.test', fullName: 'Đinh Minh Châu', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     Given path '/student/api/point-requests'
     * configure headers = { Authorization: '#("Bearer " + login.accessToken)' }
@@ -124,11 +124,11 @@ Feature: Minh chứng và điểm rèn luyện (TC-40 đến TC-46)
     * match response.message == 'Mục này yêu cầu minh chứng (ảnh)'
 
   Scenario: TC-46 Manager duyệt yêu cầu điểm
-    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: '#("karate-p46-" + test.suffix + "@example.test")', fullName: 'Karate Point 46', classId: '#(fixture.classAId)' }
+    * def student = call read('helpers/create-user.feature') { adminToken: '#(fixture.adminToken)', email: 'dang.nguyen@example.test', fullName: 'Nguyễn Hải Đăng', classId: '#(fixture.classAId)' }
     * def login = call read('helpers/login.feature') { username: '#(student.username)', password: '#(test.password)' }
     Given path '/student/api/point-requests'
     * configure headers = { Authorization: '#("Bearer " + login.accessToken)' }
-    And request { criteriaCode: '1.3', claimedScore: 5, description: 'Karate point request 46', evidenceImages: ['/uploads/evidence/karate.png'] }
+    And request { criteriaCode: '1.3', claimedScore: 5, description: 'Tham gia hoạt động tình nguyện tại địa phương', evidenceImages: ['/uploads/evidence/minh-chung.png'] }
     When method post
     Then status 200
     * def requestId = response.id

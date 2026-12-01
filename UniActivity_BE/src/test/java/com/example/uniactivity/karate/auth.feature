@@ -18,7 +18,7 @@ Feature: Xác thực và phiên (TC-01 đến TC-06)
 
   Scenario: TC-02 Từ chối sai mật khẩu
     Given path '/api/auth/login'
-    And request { username: '#(fixture.studentA.username)', password: 'WrongPass123' }
+    And request { username: '#(fixture.studentA.username)', password: 'SaiMatkhau123@' }
     When method post
     Then status 401
     * match response.error == '#string'
