@@ -1,0 +1,100 @@
+name: Karate API tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  karate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DB_USERNAME: uniactivity
+      DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+          MYSQL_DATABASE: uni_activitydb
+          MYSQL_USER: ${{ env.DB_USERNAME }}
+          MYSQL_PASSWORD: ${{ env.DB_PASSWORD }}
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: UniActivity_BE/pom.xml
+
+      - name: Initialize the test database
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          if ! command -v htpasswd >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq apache2-utils
+          fi
+
+          admin_password=$(openssl rand -hex 16)
+          echo "::add-mask::$admin_password"
+          admin_account=$(htpasswd -bnBC 10 admin "$admin_password")
+          admin_hash=${admin_account#*:}
+          {
+            cat database_schema.sql
+            printf "\nUPDATE users SET password_hash = '%s' WHERE username = 'admin';\n" "$admin_hash"
+          } | docker exec -i -e MYSQL_PWD="$DB_PASSWORD" "$MYSQL_CONTAINER" \
+            mysql --default-character-set=utf8mb4 -u "$DB_USERNAME" uni_activitydb
+          echo "KARATE_ADMIN_PASSWORD=$admin_password" >> "$GITHUB_ENV"
+
+      - name: Start the API and run Karate
+        working-directory: UniActivity_BE
+        env:
+          MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
+          SERVER_ADDRESS: 127.0.0.1
+          SPRING_MAIL_HOST: 127.0.0.1
+          GOOGLE_CLIENT_ID: ci-test-client
+          GOOGLE_CLIENT_SECRET: ci-test-client
+          MAIL_USERNAME: ci@example.test
+          MAIL_PASSWORD: ci-test-mail
+        run: |
+          mkdir -p target
+          export DB_URL="jdbc:mysql://127.0.0.1:${MYSQL_PORT}/uni_activitydb?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Ho_Chi_Minh"
+          export APP_UPLOAD_ROOT="$RUNNER_TEMP/uniactivity-uploads"
+          export JWT_SECRET=$(openssl rand -hex 32)
+          export QR_SECRET=$(openssl rand -hex 32)
+          echo "::add-mask::$JWT_SECRET"
+          echo "::add-mask::$QR_SECRET"
+
+          mvn --batch-mode --no-transfer-progress spring-boot:run >target/backend.log 2>&1 &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true' EXIT
+          if ! timeout 120s bash -c 'until curl -fsS http://127.0.0.1:8080/v3/api-docs >/dev/null 2>&1; do sleep 2; done'; then
+            tail -n 80 target/backend.log
+            exit 1
+          fi
+
+          mvn --batch-mode --no-transfer-progress -Dtest=ApiTest test
+
+      - name: Upload Karate and Cucumber reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: karate-api-reports
+          path: |
+            UniActivity_BE/target/karate-reports/
+            UniActivity_BE/target/cucumber-html-reports/
+          if-no-files-found: error
+          retention-days: 7

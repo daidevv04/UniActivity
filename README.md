@@ -287,6 +287,12 @@ npx newman run .\docs\benchmark\UniActivity-Create-And-Register.postman_collecti
   -e .\docs\benchmark\UniActivity-Benchmark.postman_environment.json
 ```
 
+### 8.3. GitHub Actions
+
+- **Build and unit tests** kiểm tra JUnit và biên dịch giao diện khi có mã mới trên `main` hoặc yêu cầu hợp nhất vào `main`.
+- **Karate API tests** được kích hoạt từ **Actions → Karate API tests → Run workflow**. Quy trình tạo cơ sở dữ liệu MySQL tạm, khởi động Spring Boot và thực thi 50 ca kiểm thử API.
+- Mục **Artifacts** của lượt thực thi chứa `karate-api-reports` trong 7 ngày. Giải nén và mở `karate-reports/karate-summary.html` hoặc `cucumber-html-reports/overview-features.html`. Báo cáo vẫn được lưu khi có ca không đạt.
+
 ## 9. Xử lý sự cố thường gặp
 
 | Hiện tượng | Kiểm tra |

@@ -7,6 +7,7 @@ function fn() {
       password: 'Sinhvien123@'
     }
   };
+  config.admin.password = java.lang.System.getenv('KARATE_ADMIN_PASSWORD') || config.admin.password;
   karate.configure('connectTimeout', 10000);
   karate.configure('readTimeout', 10000);
   config.fixture = karate.callSingle('classpath:com/example/uniactivity/karate/helpers/setup.feature', config).fixture;
